@@ -1,0 +1,1258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>bento.folio — Playful Open-Source Portfolio Generator</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Plus Jakarta Sans, Bricolage Grotesque, Syne, Space Grotesk, DM Sans, JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    /* =========================================
+       STUDIO SHELL — TACTILE DOT-GRID PLAYGROUND
+       ========================================= */
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #f4f1ea;
+      background-image: radial-gradient(#c8c2b4 1.25px, transparent 1.25px);
+      background-size: 20px 20px;
+      color: #111111;
+      letter-spacing: -0.01em;
+    }
+
+    .studio-card {
+      background: #ffffff;
+      border: 2.5px solid #111111;
+      border-radius: 16px;
+      box-shadow: 4px 4px 0px #111111;
+    }
+    .studio-btn {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      border: 2px solid #111111;
+      box-shadow: 2.5px 2.5px 0px #111111;
+      transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.12s cubic-bezier(0.22, 1, 0.36, 1);
+      cursor: pointer;
+    }
+    .studio-btn:hover {
+      transform: translate(-1px, -1px);
+      box-shadow: 3.5px 3.5px 0px #111111;
+    }
+    .studio-btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: 0.5px 0.5px 0px #111111;
+    }
+    .studio-pill {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      border: 2px solid #111111;
+      border-radius: 999px;
+      transition: all 0.12s ease;
+      cursor: pointer;
+    }
+    .studio-pill.active {
+      background: #111111;
+      color: #ffffff;
+      box-shadow: 2px 2px 0px #ff5d8f;
+    }
+    .studio-pill:not(.active):hover {
+      background: #ffe600;
+      transform: translateY(-1px);
+    }
+
+    /* Scrollbars */
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #111111; border-radius: 999px; border: 2px solid transparent; background-clip: content-box; }
+
+    /* =========================================
+       5 HIGH-CHARACTER PORTFOLIO THEMES
+       ========================================= */
+    #portfolio-render {
+      --font-head: 'Bricolage Grotesque', sans-serif;
+      --font-body: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      font-family: var(--font-body);
+      line-height: 1.45;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+    #portfolio-render h1, #portfolio-render h2, #portfolio-render h3, .p-head {
+      font-family: var(--font-head);
+      letter-spacing: -0.03em;
+      line-height: 1.08;
+    }
+    #portfolio-render h1 {
+      font-size: clamp(2rem, 3.6vw, 3.1rem);
+      letter-spacing: -0.035em;
+      line-height: 1.05;
+    }
+    #portfolio-render .font-mono {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.85em;
+      letter-spacing: -0.01em;
+    }
+
+    /* 1. Neo-Brutal Pop */
+    .theme-neo {
+      --bg-page: #fffdf5;
+      --bg-card: #ffffff;
+      --bg-card-alt: #ffe600;
+      --text-main: #111111;
+      --text-muted: #333333;
+      --border-color: #111111;
+      --border-width: 3px;
+      --radius: 14px;
+      --shadow: 5px 5px 0px #111111;
+      --accent: #ff5d8f;
+      --accent-2: #5cc8ff;
+      --accent-3: #4ade80;
+      --accent-fg: #111111;
+    }
+    .theme-neo#portfolio-render {
+      background-image: radial-gradient(#e5dfd0 1.2px, transparent 1.2px);
+      background-size: 22px 22px;
+    }
+
+    /* 2. Acid Y2K Sticker */
+    .theme-y2k {
+      --bg-page: #f4f0ff;
+      --bg-card: #ffffff;
+      --bg-card-alt: #c6ff00;
+      --text-main: #120d26;
+      --text-muted: #3b2d6b;
+      --border-color: #120d26;
+      --border-width: 2.5px;
+      --radius: 18px;
+      --shadow: 4px 4px 0px #ff4ecd, 7px 7px 0px #120d26;
+      --accent: #ff4ecd;
+      --accent-2: #00f0ff;
+      --accent-3: #c6ff00;
+      --accent-fg: #120d26;
+    }
+    .theme-y2k .p-sticker { transform: rotate(-2deg); }
+
+    /* 3. Matcha Risograph */
+    .theme-riso {
+      --bg-page: #f7f2e7;
+      --bg-card: #fffcf5;
+      --bg-card-alt: #e6eedf;
+      --text-main: #1d3557;
+      --text-muted: #2f6f4e;
+      --border-color: #2f6f4e;
+      --border-width: 2px;
+      --radius: 6px;
+      --shadow: 4px 4px 0px rgba(255, 107, 53, 0.75), -2px -2px 0px rgba(29, 53, 87, 0.18);
+      --accent: #ff6b35;
+      --accent-2: #2f6f4e;
+      --accent-3: #1d3557;
+      --accent-fg: #fffcf5;
+    }
+    .theme-riso .p-card { border-style: dashed; }
+
+    /* 4. Bauhaus Toybox */
+    .theme-bauhaus {
+      --bg-page: #faf8f2;
+      --bg-card: #ffffff;
+      --bg-card-alt: #f4b400;
+      --text-main: #111111;
+      --text-muted: #222222;
+      --border-color: #111111;
+      --border-width: 3px;
+      --radius: 0px;
+      --shadow: 6px 6px 0px #1d4ed8;
+      --accent: #e63946;
+      --accent-2: #1d4ed8;
+      --accent-3: #f4b400;
+      --accent-fg: #ffffff;
+    }
+
+    /* 5. Pixel Arcade / Retro OS */
+    .theme-retro {
+      --bg-page: #e8e4f3;
+      --bg-card: #ffffff;
+      --bg-card-alt: #ffd166;
+      --text-main: #1e152a;
+      --text-muted: #4a3b5c;
+      --border-color: #1e152a;
+      --border-width: 2.5px;
+      --radius: 4px;
+      --shadow: inset -2px -2px 0px #b9b0d1, inset 2px 2px 0px #ffffff, 4px 4px 0px #7b2cbf;
+      --accent: #7b2cbf;
+      --accent-2: #06d6a0;
+      --accent-3: #ffd166;
+      --accent-fg: #ffffff;
+    }
+
+    /* Font Pairings — Compact, Chunky & Well-Proportioned */
+    .font-bricolage { --font-head: 'Bricolage Grotesque', sans-serif; --font-body: 'Plus Jakarta Sans', sans-serif; }
+    .font-jakarta { --font-head: 'Plus Jakarta Sans', sans-serif; --font-body: 'Plus Jakarta Sans', sans-serif; }
+    .font-syne { --font-head: 'Syne', sans-serif; --font-body: 'DM Sans', sans-serif; }
+    .font-space { --font-head: 'Space Grotesk', sans-serif; --font-body: 'DM Sans', sans-serif; }
+
+    /* Generic theme-aware primitives inside preview */
+    .p-card {
+      background-color: var(--bg-card);
+      border: var(--border-width) solid var(--border-color);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+    }
+    .p-card:hover { transform: translate(-2px, -2px); }
+    .p-badge-1 { background: var(--accent); color: var(--accent-fg); border: 2px solid var(--border-color); }
+    .p-badge-2 { background: var(--accent-2); color: #111111; border: 2px solid var(--border-color); }
+    .p-badge-3 { background: var(--accent-3); color: #111111; border: 2px solid var(--border-color); }
+    .p-alt-box { background: var(--bg-card-alt); color: #111111; border: 2px solid var(--border-color); border-radius: calc(var(--radius) * 0.75); }
+    .p-muted { color: var(--text-muted); }
+
+    /* 7-Second Recruiter View Overlay */
+    .skim-active .skim-fade {
+      filter: blur(3.5px);
+      opacity: 0.22;
+      transition: all 0.3s ease;
+    }
+    .skim-active .skim-keep {
+      position: relative;
+      z-index: 20;
+      opacity: 1 !important;
+      filter: none !important;
+      outline: 3px dashed #ff2e63;
+      outline-offset: 4px;
+      border-radius: 6px;
+    }
+
+    /* Draggable OS window */
+    .os-window {
+      position: absolute;
+      min-width: 240px;
+      max-width: 340px;
+      background: #ffffff;
+      border: 2.5px solid #111111;
+      border-radius: 10px;
+      box-shadow: 5px 5px 0px #111111;
+      user-select: none;
+    }
+    .os-titlebar {
+      cursor: grab;
+      border-bottom: 2px solid #111111;
+    }
+    .os-titlebar:active { cursor: grabbing; }
+
+    /* Mobile Preview Frame */
+    .preview-mobile {
+      max-width: 390px !important;
+      margin: 0 auto;
+      border: 3px solid #111111;
+      border-radius: 28px;
+      box-shadow: 8px 8px 0px #111111;
+    }
+
+    @media print {
+      body * { visibility: hidden; }
+      #portfolio-render, #portfolio-render * { visibility: visible; }
+      #portfolio-render {
+        position: absolute; left: 0; top: 0; width: 100%;
+        background: #fff !important; color: #111 !important;
+        box-shadow: none !important; border: none !important;
+      }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body class="h-screen flex flex-col overflow-hidden p-2 sm:p-3 gap-2.5">
+
+  <!-- FLOATING TOP BAR -->
+  <header class="no-print studio-card px-3 sm:px-4 py-2 flex items-center justify-between gap-2 shrink-0 z-40">
+    <!-- Cute bento.folio Logo Mark -->
+    <div class="flex items-center gap-2.5">
+      <div class="w-9 h-9 rounded-xl border-2 border-[#111] shadow-[2px_2px_0_#111] bg-white p-1 grid grid-cols-2 gap-0.5 shrink-0">
+        <span class="bg-[#ffe600] rounded-[2px] border border-[#111]"></span>
+        <span class="bg-[#ff5d8f] rounded-[2px] border border-[#111]"></span>
+        <span class="bg-[#5cc8ff] rounded-[2px] border border-[#111]"></span>
+        <span class="bg-[#4ade80] rounded-[2px] border border-[#111]"></span>
+      </div>
+      <div class="hidden sm:block leading-tight">
+        <div class="font-extrabold text-base tracking-tight" style="font-family: 'Bricolage Grotesque', sans-serif; letter-spacing: -0.03em;">bento<span class="text-[#ff5d8f]">.</span>folio</div>
+        <div class="text-[10px] font-bold uppercase tracking-wider text-neutral-500">Free · Open-Source</div>
+      </div>
+    </div>
+
+    <!-- Quick Mode Pills -->
+    <nav class="flex items-center gap-1 overflow-x-auto max-w-[58vw] sm:max-w-none py-0.5 px-1">
+      <button onclick="setMainView('edit')" data-nav="edit" class="studio-pill active px-3 py-1 text-xs font-bold flex items-center gap-1 whitespace-nowrap">
+        <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i><span>Edit</span>
+      </button>
+      <button onclick="setPlayQuick('terminal')" data-nav="play" class="studio-pill px-3 py-1 text-xs font-bold flex items-center gap-1 whitespace-nowrap bg-white">
+        <i data-lucide="gamepad-2" class="w-3.5 h-3.5"></i><span>Play</span>
+      </button>
+      <button onclick="setMainView('roast')" data-nav="roast" class="studio-pill px-3 py-1 text-xs font-bold flex items-center gap-1 whitespace-nowrap bg-white">
+        <i data-lucide="flame" class="w-3.5 h-3.5"></i><span>Roast</span>
+      </button>
+      <button onclick="toggleSkimMode()" id="top-skim-btn" class="studio-pill px-3 py-1 text-xs font-bold flex items-center gap-1 whitespace-nowrap bg-white">
+        <i data-lucide="eye" class="w-3.5 h-3.5"></i><span>7s View</span>
+      </button>
+      <button onclick="setMainView('wrapped')" data-nav="wrapped" class="studio-pill px-3 py-1 text-xs font-bold flex items-center gap-1 whitespace-nowrap bg-white">
+        <i data-lucide="sparkles" class="w-3.5 h-3.5"></i><span>Wrapped</span>
+      </button>
+      <button onclick="setMainView('showcase')" data-nav="showcase" class="studio-pill px-3 py-1 text-xs font-bold flex items-center gap-1 whitespace-nowrap bg-white">
+        <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i><span>Showcase</span>
+      </button>
+      <button onclick="setMainView('guide')" data-nav="guide" class="studio-pill px-3 py-1 text-xs font-bold flex items-center gap-1 whitespace-nowrap bg-white">
+        <i data-lucide="rocket" class="w-3.5 h-3.5"></i><span>Guide</span>
+      </button>
+    </nav>
+
+    <!-- Primary Export Action -->
+    <div class="flex items-center gap-1.5 shrink-0">
+      <button onclick="shuffleStyle()" title="Shuffle Theme, Layout & Font" class="studio-btn bg-[#ffe600] text-[#111] px-2.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1">
+        <i data-lucide="dices" class="w-4 h-4"></i><span class="hidden lg:inline">Shuffle</span>
+      </button>
+      <button onclick="downloadStandaloneHTML()" class="studio-btn bg-[#4ade80] text-[#111] px-3 py-1.5 rounded-xl text-xs font-extrabold flex items-center gap-1.5">
+        <i data-lucide="download" class="w-3.5 h-3.5"></i><span>Export HTML</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE -->
+  <div class="flex-1 flex overflow-hidden gap-3 min-h-0">
+
+    <!-- LEFT: TACTILE CONTROL DOCK -->
+    <aside id="editor-dock" class="no-print w-full md:w-[370px] lg:w-[400px] studio-card flex flex-col overflow-hidden shrink-0">
+      <!-- Dock Tabs -->
+      <div class="grid grid-cols-5 border-b-2 border-[#111] bg-[#fffdf5] text-[11px] font-bold">
+        <button onclick="setEditorTab('style')" data-etab="style" class="etab-btn py-2.5 bg-[#ffe600] border-r-2 border-[#111] flex flex-col items-center gap-0.5">
+          <i data-lucide="palette" class="w-3.5 h-3.5"></i>Style
+        </button>
+        <button onclick="setEditorTab('profile')" data-etab="profile" class="etab-btn py-2.5 border-r-2 border-[#111] hover:bg-neutral-100 flex flex-col items-center gap-0.5">
+          <i data-lucide="user" class="w-3.5 h-3.5"></i>Profile
+        </button>
+        <button onclick="setEditorTab('projects')" data-etab="projects" class="etab-btn py-2.5 border-r-2 border-[#111] hover:bg-neutral-100 flex flex-col items-center gap-0.5">
+          <i data-lucide="folder-heart" class="w-3.5 h-3.5"></i>Work
+        </button>
+        <button onclick="setEditorTab('versions')" data-etab="versions" class="etab-btn py-2.5 border-r-2 border-[#111] hover:bg-neutral-100 flex flex-col items-center gap-0.5">
+          <i data-lucide="git-branch" class="w-3.5 h-3.5"></i>Links
+        </button>
+        <button onclick="setEditorTab('tools')" data-etab="tools" class="etab-btn py-2.5 hover:bg-neutral-100 flex flex-col items-center gap-0.5">
+          <i data-lucide="wand-2" class="w-3.5 h-3.5"></i>Tools
+        </button>
+      </div>
+      <!-- Dock Content -->
+      <div id="editor-content" class="flex-1 overflow-y-auto p-4 space-y-4"></div>
+    </aside>
+
+    <!-- RIGHT: LIVE PREVIEW / SECONDARY VIEWS -->
+    <main class="flex-1 flex flex-col overflow-hidden min-w-0 relative">
+
+      <!-- VIEW: EDIT / LIVE PREVIEW -->
+      <div id="view-edit" class="flex-1 flex flex-col overflow-hidden gap-2 min-h-0">
+        <!-- Preview Frame Controls -->
+        <div class="no-print studio-card px-3 py-1.5 flex flex-wrap items-center justify-between gap-2 shrink-0 bg-[#fffdf5]">
+          <!-- Playable Mode Switcher -->
+          <div class="flex items-center gap-1 flex-wrap">
+            <button onclick="setPlayMode('web')" data-pmode="web" class="pmode-btn px-2.5 py-1 rounded-lg text-[11px] font-bold border-2 border-[#111] bg-[#111] text-white">Web</button>
+            <button onclick="setPlayMode('terminal')" data-pmode="terminal" class="pmode-btn px-2.5 py-1 rounded-lg text-[11px] font-bold border-2 border-[#111] bg-white hover:bg-[#c6ff00]">Terminal</button>
+            <button onclick="setPlayMode('os')" data-pmode="os" class="pmode-btn px-2.5 py-1 rounded-lg text-[11px] font-bold border-2 border-[#111] bg-white hover:bg-[#5cc8ff]">Fake OS</button>
+            <button onclick="setPlayMode('map')" data-pmode="map" class="pmode-btn px-2.5 py-1 rounded-lg text-[11px] font-bold border-2 border-[#111] bg-white hover:bg-[#ff5d8f]">2D Map</button>
+          </div>
+          <!-- Right Frame Controls -->
+          <div class="flex items-center gap-1.5">
+            <span id="version-pill" class="hidden sm:inline-block px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-[#ffe600] border border-[#111]">/default</span>
+            <button onclick="setFrameSize('desktop')" id="btn-desktop" class="studio-btn px-2 py-1 rounded-lg bg-[#111] text-white text-[11px]" title="Desktop View"><i data-lucide="monitor" class="w-3.5 h-3.5"></i></button>
+            <button onclick="setFrameSize('mobile')" id="btn-mobile" class="studio-btn px-2 py-1 rounded-lg bg-white text-[#111] text-[11px]" title="Mobile View"><i data-lucide="smartphone" class="w-3.5 h-3.5"></i></button>
+            <button onclick="toggleAskChat()" class="studio-btn px-2.5 py-1 rounded-lg bg-[#ff5d8f] text-[#111] text-[11px] font-bold flex items-center gap-1">
+              <i data-lucide="message-circle" class="w-3.5 h-3.5"></i><span class="hidden sm:inline">Ask Me</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 7s Skim Disclaimer -->
+        <div id="skim-banner" class="hidden no-print bg-[#ff5d8f] border-2 border-[#111] rounded-xl px-3 py-1.5 text-xs font-bold flex items-center justify-between shadow-[3px_3px_0_#111]">
+          <span>👀 7-Second Recruiter View — Simulated estimate, not real eye tracking.</span>
+          <button onclick="toggleSkimMode()" class="underline">Exit</button>
+        </div>
+
+        <!-- Render Canvas -->
+        <div id="preview-outer" class="flex-1 overflow-y-auto p-1 transition-all">
+          <div id="portfolio-render" class="min-h-full w-full rounded-2xl border-[2.5px] border-[#111] shadow-[5px_5px_0_#111] overflow-hidden relative theme-neo font-bricolage"></div>
+        </div>
+
+        <!-- Floating Ask My Portfolio Chat -->
+        <div id="ask-chat-widget" class="hidden no-print fixed md:absolute bottom-3 right-3 w-80 max-w-[92vw] studio-card flex flex-col overflow-hidden z-40">
+          <div class="bg-[#ffe600] border-b-2 border-[#111] px-3 py-2 flex items-center justify-between">
+            <span class="text-xs font-extrabold flex items-center gap-1.5"><i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Ask my portfolio</span>
+            <button onclick="toggleAskChat()" class="p-0.5 hover:bg-black/10 rounded"><i data-lucide="x" class="w-4 h-4"></i></button>
+          </div>
+          <div id="ask-chat-messages" class="p-3 h-48 overflow-y-auto space-y-2 text-xs bg-[#fffdf5]">
+            <div class="bg-white border-2 border-[#111] rounded-xl p-2 shadow-[2px_2px_0_#111]">
+              Ask me anything! Try <em>"Built anything with React or Stripe?"</em>
+            </div>
+          </div>
+          <form onsubmit="handleAskSubmit(event)" class="p-2 border-t-2 border-[#111] bg-white flex gap-1.5">
+            <input id="ask-chat-input" type="text" placeholder="Ask about projects or skills..." class="flex-1 border-2 border-[#111] rounded-lg px-2.5 py-1 text-xs focus:outline-none focus:bg-[#fffdf5]">
+            <button type="submit" class="studio-btn bg-[#4ade80] px-3 py-1 rounded-lg text-xs font-bold">Go</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- VIEW: ROAST MY PORTFOLIO -->
+      <div id="view-roast" class="hidden flex-1 overflow-y-auto studio-card p-5 sm:p-8 space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-3xl font-extrabold" style="font-family:'Syne',sans-serif;">Roast My Portfolio 🔥</h2>
+            <p class="text-sm text-neutral-600">Honest, tired-recruiter feedback based on your live data — plus quick fixes.</p>
+          </div>
+          <button onclick="runRoast()" class="studio-btn bg-[#ff5d8f] px-4 py-2 rounded-xl text-sm font-extrabold">Roast Again</button>
+        </div>
+        <div id="roast-output" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+
+        <!-- Job Post Tailor -->
+        <div class="border-t-2 border-[#111] pt-6 space-y-3">
+          <h3 class="text-xl font-extrabold" style="font-family:'Syne',sans-serif;">Paste a Job Post → Tailor Page 🎯</h3>
+          <p class="text-xs text-neutral-600">Matches keywords, reorders relevant projects to the top, and flags missing gaps without inventing skills.</p>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="space-y-2">
+              <textarea id="job-post-input" rows="4" placeholder="Paste job description (e.g., Looking for React, TypeScript, Stripe, Tailwind, Node.js, GraphQL)..." class="w-full border-2 border-[#111] rounded-xl p-3 text-xs focus:outline-none shadow-[3px_3px_0_#111]"></textarea>
+              <button onclick="tailorToJob()" class="studio-btn w-full py-2 rounded-xl bg-[#4ade80] text-xs font-extrabold">Analyze & Reorder My Projects</button>
+            </div>
+            <div id="job-tailor-output" class="bg-[#fffdf5] border-2 border-[#111] rounded-xl p-4 text-xs space-y-2">
+              Paste a job description and click Analyze to see matched projects and missing skill gaps.
+            </div>
+          </div>
+        </div>
+
+        <!-- GitHub Time Machine -->
+        <div class="border-t-2 border-[#111] pt-6 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-xl font-extrabold" style="font-family:'Syne',sans-serif;">GitHub Time Machine ⏳</h3>
+              <p class="text-xs text-neutral-600">Replay your project journey from first repo to today.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="playTimeMachine()" class="studio-btn bg-[#ffe600] px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1"><i data-lucide="play" class="w-3.5 h-3.5"></i>Play</button>
+              <button onclick="stopTimeMachine()" class="studio-btn bg-white px-3 py-1.5 rounded-xl text-xs font-bold">Pause</button>
+            </div>
+          </div>
+          <input id="tm-scrubber" type="range" min="0" max="0" value="0" oninput="scrubTimeMachine(this.value)" class="w-full accent-[#ff5d8f]">
+          <div id="tm-stage" class="bg-[#120d26] text-white border-[3px] border-[#111] shadow-[5px_5px_0_#ff5d8f] rounded-2xl p-6 text-center min-h-[140px] flex flex-col items-center justify-center"></div>
+        </div>
+      </div>
+
+      <!-- VIEW: WRAPPED CARD -->
+      <div id="view-wrapped" class="hidden flex-1 overflow-y-auto studio-card p-6 sm:p-10 flex flex-col items-center justify-center gap-6">
+        <div class="text-center">
+          <h2 class="text-3xl font-extrabold" style="font-family:'Syne',sans-serif;">Portfolio Wrapped ✨</h2>
+          <p class="text-sm text-neutral-600">Made to be screenshotted and shared on X or LinkedIn.</p>
+        </div>
+        <div id="wrapped-card-container" class="w-full max-w-md"></div>
+        <button onclick="shuffleStyle(); renderWrappedCard();" class="studio-btn bg-[#ffe600] px-5 py-2.5 rounded-xl text-sm font-extrabold flex items-center gap-2">
+          <i data-lucide="dices" class="w-4 h-4"></i> Shuffle Card Vibe
+        </button>
+      </div>
+
+      <!-- VIEW: PUBLIC SHOWCASE GALLERY -->
+      <div id="view-showcase" class="hidden flex-1 overflow-y-auto studio-card p-5 sm:p-8 space-y-6">
+        <div>
+          <h2 class="text-3xl font-extrabold" style="font-family:'Syne',sans-serif;">Showcase Gallery 🎨</h2>
+          <p class="text-sm text-neutral-600">Click "Use this style" to apply any preset without losing your content.</p>
+        </div>
+        <div id="showcase-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+      </div>
+
+      <!-- VIEW: A-Z HOSTING GUIDE -->
+      <div id="view-guide" class="hidden flex-1 overflow-y-auto studio-card p-5 sm:p-8 space-y-5">
+        <div>
+          <h2 class="text-3xl font-extrabold" style="font-family:'Syne',sans-serif;">A–Z Free Hosting Guide 🚀</h2>
+          <p class="text-sm text-neutral-600">Zero server costs. Go from downloading your HTML file to a live custom domain in 5 minutes.</p>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+          <div class="bg-[#fffdf5] border-2 border-[#111] shadow-[4px_4px_0_#ffe600] rounded-xl p-4 space-y-1.5">
+            <span class="inline-block px-2 py-0.5 bg-[#ffe600] border border-[#111] rounded text-[11px] font-bold">STEP 1</span>
+            <h3 class="font-bold text-base">Download Your HTML File</h3>
+            <p class="text-xs text-neutral-700">Click the green <strong>Export HTML</strong> button at the top right. Save it as <code>index.html</code> so hosts load it automatically as your homepage.</p>
+          </div>
+          <div class="bg-[#fffdf5] border-2 border-[#111] shadow-[4px_4px_0_#ff5d8f] rounded-xl p-4 space-y-1.5">
+            <span class="inline-block px-2 py-0.5 bg-[#ff5d8f] border border-[#111] rounded text-[11px] font-bold">STEP 2</span>
+            <h3 class="font-bold text-base">Create a GitHub Repo</h3>
+            <p class="text-xs text-neutral-700">Log into <strong>github.com</strong> → New Repository. Name it <code>yourusername.github.io</code> (for a personal root URL) or <code>my-portfolio</code>. Set to <strong>Public</strong>.</p>
+          </div>
+          <div class="bg-[#fffdf5] border-2 border-[#111] shadow-[4px_4px_0_#5cc8ff] rounded-xl p-4 space-y-1.5">
+            <span class="inline-block px-2 py-0.5 bg-[#5cc8ff] border border-[#111] rounded text-[11px] font-bold">STEP 3</span>
+            <h3 class="font-bold text-base">Upload in Browser (No Git Needed)</h3>
+            <p class="text-xs text-neutral-700">Click <em>"uploading an existing file"</em> on your repo page, drag in <code>index.html</code>, and hit <strong>Commit changes</strong>.</p>
+          </div>
+          <div class="bg-[#fffdf5] border-2 border-[#111] shadow-[4px_4px_0_#4ade80] rounded-xl p-4 space-y-1.5">
+            <span class="inline-block px-2 py-0.5 bg-[#4ade80] border border-[#111] rounded text-[11px] font-bold">STEP 4</span>
+            <h3 class="font-bold text-base">Enable GitHub Pages</h3>
+            <p class="text-xs text-neutral-700">Go to <strong>Settings → Pages</strong>. Under Source choose <strong>Deploy from a branch</strong> → <code>main</code> / <code>(root)</code> → Save. Live in ~60 seconds!</p>
+          </div>
+          <div class="bg-[#fffdf5] border-2 border-[#111] shadow-[4px_4px_0_#c6ff00] rounded-xl p-4 space-y-1.5">
+            <span class="inline-block px-2 py-0.5 bg-[#c6ff00] border border-[#111] rounded text-[11px] font-bold">STEP 5</span>
+            <h3 class="font-bold text-base">Netlify Drag-and-Drop / Vercel</h3>
+            <p class="text-xs text-neutral-700"><strong>Netlify:</strong> Visit <code>app.netlify.com/drop</code> and drop the folder containing <code>index.html</code>.<br><strong>Vercel:</strong> Click <em>Add New → Project</em>, import your GitHub repo, click Deploy.</p>
+          </div>
+          <div class="bg-[#fffdf5] border-2 border-[#111] shadow-[4px_4px_0_#7b2cbf] rounded-xl p-4 space-y-1.5">
+            <span class="inline-block px-2 py-0.5 bg-[#7b2cbf] text-white border border-[#111] rounded text-[11px] font-bold">STEP 6</span>
+            <h3 class="font-bold text-base">Connect a Custom Domain</h3>
+            <p class="text-xs text-neutral-700">Add your domain in Pages/Netlify/Vercel settings. At your registrar, set an <strong>A record</strong> for <code>@</code> to the host IP and a <strong>CNAME</strong> for <code>www</code> to your host URL.</p>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- MODAL: PROJECT STORY HELPER -->
+  <div id="story-modal" class="hidden fixed inset-0 bg-black/50 backdrop-blur-[2px] flex items-center justify-center p-4 z-50 no-print">
+    <div class="studio-card max-w-md w-full p-5 space-y-3 bg-[#fffdf5]">
+      <div class="flex items-center justify-between">
+        <h3 class="font-extrabold text-lg" style="font-family:'Syne',sans-serif;">Project Story Helper ✨</h3>
+        <button onclick="closeStoryModal()" class="p-1 hover:bg-neutral-200 rounded-lg"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="space-y-2 text-xs font-medium">
+        <label class="block">1. Problem<input id="story-problem" class="w-full mt-1 border-2 border-[#111] rounded-lg p-2 bg-white" placeholder="Checkout drop-offs were too high"></label>
+        <label class="block">2. Your Role<input id="story-role" class="w-full mt-1 border-2 border-[#111] rounded-lg p-2 bg-white" placeholder="Lead Frontend Engineer"></label>
+        <label class="block">3. What You Did<input id="story-action" class="w-full mt-1 border-2 border-[#111] rounded-lg p-2 bg-white" placeholder="Built a one-click React + Stripe SDK"></label>
+        <label class="block">4. Measurable Result<input id="story-result" class="w-full mt-1 border-2 border-[#111] rounded-lg p-2 bg-white" placeholder="Boosted conversion by 18%"></label>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeStoryModal()" class="studio-btn bg-white px-3 py-1.5 rounded-xl text-xs font-bold">Cancel</button>
+        <button onclick="applyStoryHelper()" class="studio-btn bg-[#4ade80] px-4 py-1.5 rounded-xl text-xs font-extrabold">Apply Story</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 studio-btn bg-[#111] text-[#ffe600] px-4 py-2 rounded-full text-xs font-bold z-50 no-print">
+    <span id="toast-msg">Saved!</span>
+  </div>
+
+  <script>
+    /* =========================================
+       STATE, PRESETS & AUDIENCE VERSIONS
+       ========================================= */
+    const THEMES = [
+      { id: 'theme-neo', name: 'Neo-Brutal Pop', colors: ['#fffdf5','#ffe600','#ff5d8f','#5cc8ff'] },
+      { id: 'theme-y2k', name: 'Acid Y2K Sticker', colors: ['#f4f0ff','#c6ff00','#ff4ecd','#00f0ff'] },
+      { id: 'theme-riso', name: 'Matcha Risograph', colors: ['#f7f2e7','#2f6f4e','#ff6b35','#1d3557'] },
+      { id: 'theme-bauhaus', name: 'Bauhaus Toybox', colors: ['#faf8f2','#e63946','#1d4ed8','#f4b400'] },
+      { id: 'theme-retro', name: 'Pixel Arcade OS', colors: ['#e8e4f3','#ffd166','#7b2cbf','#06d6a0'] }
+    ];
+    const LAYOUTS = [
+      { id: 'bento', name: 'Bento Grid' },
+      { id: 'split', name: 'Split Studio' },
+      { id: 'poster', name: 'Poster Gallery' },
+      { id: 'zine', name: 'Zine Resume' }
+    ];
+    const FONTS = [
+      { id: 'font-bricolage', name: 'Chunky Pop (Bricolage + Jakarta)' },
+      { id: 'font-jakarta', name: 'Clean Studio (Plus Jakarta Sans)' },
+      { id: 'font-syne', name: 'Wide Editorial (Syne + DM Sans)' },
+      { id: 'font-space', name: 'Sharp Grotesk (Space + DM Sans)' }
+    ];
+    const SHOWCASE = [
+      { name: 'Sticker Pop Designer', theme: 'theme-neo', layout: 'bento', font: 'font-bricolage', tag: 'Popular' },
+      { name: 'Acid Y2K Creative Dev', theme: 'theme-y2k', layout: 'poster', font: 'font-space', tag: 'Bold' },
+      { name: 'Matcha Indie Zine', theme: 'theme-riso', layout: 'split', font: 'font-jakarta', tag: 'Editorial' },
+      { name: 'Bauhaus Product Lead', theme: 'theme-bauhaus', layout: 'bento', font: 'font-syne', tag: 'Clean' },
+      { name: 'Retro OS Hacker', theme: 'theme-retro', layout: 'zine', font: 'font-space', tag: 'Nostalgic' },
+      { name: 'Minimalist Neo CV', theme: 'theme-neo', layout: 'zine', font: 'font-bricolage', tag: 'Print-ready' }
+    ];
+    const VERSION_INTROS = {
+      default: 'Senior Frontend Engineer & Product Designer',
+      frontend: 'React, TypeScript & Design Systems Specialist',
+      freelance: 'Independent Designer & Developer for Fast-Moving Startups',
+      product: 'Product-Minded Builder Shipping High-Conversion UX'
+    };
+
+    const DEFAULT_STATE = {
+      theme: 'theme-neo',
+      layout: 'bento',
+      font: 'font-bricolage',
+      showAvailable: true,
+      showFooter: true,
+      version: 'default',
+      profile: {
+        name: 'Maya Patel',
+        role: 'Senior Frontend Engineer & Product Designer',
+        location: 'Bengaluru, IN',
+        bio: 'I build playful, lightning-fast web products and design systems that turn boring workflows into tactile experiences. Previously scaled checkout UIs handling 2M+ monthly users.',
+        email: 'maya@bento.folio',
+        github: 'sindresorhus',
+        skills: ['React', 'TypeScript', 'Next.js', 'Tailwind', 'Stripe', 'Figma', 'Node.js', 'Motion']
+      },
+      projects: [
+        { id: 'p1', title: 'PulsePay Checkout SDK', description: 'Re-architected a legacy multi-step checkout into an embeddable React & Stripe SDK, cutting latency by 42% and boosting mobile conversion by 18%.', tags: ['React', 'Stripe', 'Frontend'], stars: 418, updated: '2026-11', status: 'Live', metric: '+18% conversion', year: 2026, url: 'https://github.com' },
+        { id: 'p2', title: 'StickerUI Kit', description: 'Open-source neo-brutalist React component library with 40+ tactile primitives, keyboard accessibility, and zero runtime overhead.', tags: ['TypeScript', 'Tailwind', 'Figma'], stars: 924, updated: '2026-08', status: 'Live', metric: '15k npm/mo', year: 2025, url: 'https://github.com' },
+        { id: 'p3', title: 'DraftFlow Studio', description: 'Local-first collaborative markdown studio with instant PDF zine exports and offline IndexedDB sync.', tags: ['Next.js', 'Product', 'Freelance'], stars: 263, updated: '2025-12', status: 'Live', metric: '#2 Product Hunt', year: 2024, url: 'https://github.com' },
+        { id: 'p4', title: 'OpsGrid Edge Monitor', description: 'Real-time observability dashboard tracking API p99 latency spikes and automated incident alerts.', tags: ['Node.js', 'React', 'Backend'], stars: 152, updated: '2024-09', status: 'Live', metric: '40% faster MTTR', year: 2023, url: 'https://github.com' }
+      ]
+    };
+
+    let state = (() => {
+      try { return JSON.parse(localStorage.getItem('bento_folio_v2')) || JSON.parse(JSON.stringify(DEFAULT_STATE)); }
+      catch { return JSON.parse(JSON.stringify(DEFAULT_STATE)); }
+    })();
+
+    let currentEditorTab = 'style';
+    let currentPlayMode = 'web';
+    let skimMode = false;
+    let activeStoryId = null;
+    let tmTimer = null;
+    let tmIndex = 0;
+    let mapPos = { x: 2, y: 2, cols: 7, rows: 5 };
+    let dragState = null;
+
+    const saveState = () => { try { localStorage.setItem('bento_folio_v2', JSON.stringify(state)); } catch {} };
+    const esc = (s) => String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    const escA = (s) => esc(s).replace(/'/g,'&#39;');
+    const toast = (m) => {
+      const t = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = m;
+      t.classList.remove('hidden');
+      setTimeout(() => t.classList.add('hidden'), 2200);
+    };
+
+    /* =========================================
+       NAVIGATION & SHUFFLE
+       ========================================= */
+    function setMainView(view) {
+      ['edit', 'roast', 'wrapped', 'showcase', 'guide'].forEach(v => {
+        document.getElementById(`view-${v}`).classList.toggle('hidden', v !== view);
+      });
+      document.getElementById('editor-dock').classList.toggle('hidden', view !== 'edit');
+      document.querySelectorAll('[data-nav]').forEach(b => b.classList.toggle('active', b.dataset.nav === view));
+      if (view === 'roast') { runRoast(); initTimeMachine(); }
+      if (view === 'wrapped') renderWrappedCard();
+      if (view === 'showcase') renderShowcase();
+      lucide.createIcons();
+    }
+
+    function setPlayQuick(mode) {
+      setMainView('edit');
+      setPlayMode(mode);
+      document.querySelectorAll('[data-nav]').forEach(b => b.classList.toggle('active', b.dataset.nav === 'play'));
+    }
+
+    function setPlayMode(mode) {
+      currentPlayMode = mode;
+      document.querySelectorAll('.pmode-btn').forEach(b => {
+        const on = b.dataset.pmode === mode;
+        b.classList.toggle('bg-[#111]', on);
+        b.classList.toggle('text-white', on);
+        b.classList.toggle('bg-white', !on);
+      });
+      renderPortfolio();
+    }
+
+    function setFrameSize(size) {
+      const el = document.getElementById('portfolio-render');
+      el.classList.toggle('preview-mobile', size === 'mobile');
+      document.getElementById('btn-desktop').className = `studio-btn px-2 py-1 rounded-lg text-[11px] ${size==='desktop'?'bg-[#111] text-white':'bg-white text-[#111]'}`;
+      document.getElementById('btn-mobile').className = `studio-btn px-2 py-1 rounded-lg text-[11px] ${size==='mobile'?'bg-[#111] text-white':'bg-white text-[#111]'}`;
+    }
+
+    function shuffleStyle() {
+      state.theme = THEMES[Math.floor(Math.random() * THEMES.length)].id;
+      state.layout = LAYOUTS[Math.floor(Math.random() * LAYOUTS.length)].id;
+      state.font = FONTS[Math.floor(Math.random() * FONTS.length)].id;
+      saveState();
+      renderEditor();
+      renderPortfolio();
+      toast('Shuffled style combo! 🎲');
+    }
+
+    function setEditorTab(tab) {
+      currentEditorTab = tab;
+      document.querySelectorAll('.etab-btn').forEach(b => {
+        b.classList.toggle('bg-[#ffe600]', b.dataset.etab === tab);
+      });
+      renderEditor();
+    }
+
+    /* =========================================
+       LEFT CONTROL DOCK
+       ========================================= */
+    function renderEditor() {
+      const box = document.getElementById('editor-content');
+      if (currentEditorTab === 'style') {
+        box.innerHTML = `
+          <div class="space-y-2.5">
+            <div class="text-xs font-extrabold uppercase tracking-wider flex items-center justify-between">
+              <span>5 Bold Themes</span>
+              <span class="px-1.5 py-0.5 bg-[#ffe600] border border-[#111] rounded text-[10px]">Zero corporate gray</span>
+            </div>
+            <div class="grid grid-cols-1 gap-2">
+              ${THEMES.map(t => `
+                <button onclick="state.theme='${t.id}';saveState();renderEditor();renderPortfolio();" class="studio-btn flex items-center justify-between p-2.5 rounded-xl text-left text-xs font-bold ${state.theme===t.id ? 'bg-[#ffe600]' : 'bg-white'}">
+                  <span>${t.name}</span>
+                  <span class="flex -space-x-1">
+                    ${t.colors.map(c => `<span class="w-4 h-4 rounded-full border-2 border-[#111]" style="background:${c}"></span>`).join('')}
+                  </span>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+          <div class="space-y-2">
+            <div class="text-xs font-extrabold uppercase tracking-wider">4 Layouts</div>
+            <div class="grid grid-cols-2 gap-2">
+              ${LAYOUTS.map(l => `
+                <button onclick="state.layout='${l.id}';saveState();renderEditor();renderPortfolio();" class="studio-btn py-2 px-2 rounded-xl text-xs font-bold ${state.layout===l.id ? 'bg-[#111] text-white' : 'bg-white'}">${l.name}</button>
+              `).join('')}
+            </div>
+          </div>
+          <div class="space-y-2">
+            <div class="text-xs font-extrabold uppercase tracking-wider">4 Font Pairings</div>
+            <div class="space-y-1.5">
+              ${FONTS.map(f => `
+                <button onclick="state.font='${f.id}';saveState();renderEditor();renderPortfolio();" class="studio-btn w-full py-2 px-3 rounded-xl text-xs font-bold text-left ${state.font===f.id ? 'bg-[#5cc8ff]' : 'bg-white'}">${f.name}</button>
+              `).join('')}
+            </div>
+          </div>
+          <div class="pt-3 border-t-2 border-[#111] space-y-2 text-xs font-bold">
+            <label class="flex items-center justify-between cursor-pointer">
+              <span>"Available for work" sticker</span>
+              <input type="checkbox" ${state.showAvailable?'checked':''} onchange="state.showAvailable=this.checked;saveState();renderPortfolio();" class="w-4 h-4 accent-[#111]">
+            </label>
+            <label class="flex items-center justify-between cursor-pointer">
+              <span>"Made with bento.folio" footer</span>
+              <input type="checkbox" ${state.showFooter?'checked':''} onchange="state.showFooter=this.checked;saveState();renderPortfolio();" class="w-4 h-4 accent-[#111]">
+            </label>
+          </div>
+        `;
+      } else if (currentEditorTab === 'profile') {
+        box.innerHTML = `
+          <div class="bg-[#c6ff00] border-2 border-[#111] shadow-[3px_3px_0_#111] rounded-xl p-3 space-y-2">
+            <div class="text-xs font-extrabold flex items-center gap-1.5"><i data-lucide="github" class="w-4 h-4"></i> Instant GitHub Import</div>
+            <div class="flex gap-1.5">
+              <input id="gh-user" value="${escA(state.profile.github)}" placeholder="github username" class="flex-1 border-2 border-[#111] rounded-lg px-2 py-1 text-xs bg-white focus:outline-none">
+              <button onclick="importGitHub()" id="gh-btn" class="studio-btn bg-[#111] text-white px-3 py-1 rounded-lg text-xs font-bold">Fetch</button>
+            </div>
+          </div>
+          <div class="space-y-2.5 text-xs font-bold">
+            <label class="block">Name<input oninput="state.profile.name=this.value;saveState();renderPortfolio();" value="${escA(state.profile.name)}" class="w-full mt-1 border-2 border-[#111] rounded-lg p-2 bg-white font-normal"></label>
+            <label class="block">Role / Headline<input oninput="state.profile.role=this.value;saveState();renderPortfolio();" value="${escA(state.profile.role)}" class="w-full mt-1 border-2 border-[#111] rounded-lg p-2 bg-white font-normal"></label>
+            <label class="block">Location<input oninput="state.profile.location=this.value;saveState();renderPortfolio();" value="${escA(state.profile.location)}" class="w-full mt-1 border-2 border-[#111] rounded-lg p-2 bg-white font-normal"></label>
+            <label class="block">Bio<textarea rows="3" oninput="state.profile.bio=this.value;saveState();renderPortfolio();" class="w-full mt-1 border-2 border-[#111] rounded-lg p-2 bg-white font-normal">${esc(state.profile.bio)}</textarea></label>
+            <label class="block">Email<input oninput="state.profile.email=this.value;saveState();renderPortfolio();" value="${escA(state.profile.email)}" class="w-full mt-1 border-2 border-[#111] rounded-lg p-2 bg-white font-normal"></label>
+            <label class="block">Skills (comma-separated)<input oninput="state.profile.skills=this.value.split(',').map(s=>s.trim()).filter(Boolean);saveState();renderPortfolio();" value="${escA(state.profile.skills.join(', '))}" class="w-full mt-1 border-2 border-[#111] rounded-lg p-2 bg-white font-normal"></label>
+          </div>
+        `;
+      } else if (currentEditorTab === 'projects') {
+        box.innerHTML = `
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold uppercase">Projects (${state.projects.length})</span>
+            <button onclick="addProject()" class="studio-btn bg-[#4ade80] px-2.5 py-1 rounded-lg text-xs font-extrabold flex items-center gap-1"><i data-lucide="plus" class="w-3.5 h-3.5"></i>New</button>
+          </div>
+          <div class="space-y-3">
+            ${state.projects.map((p, i) => `
+              <div class="bg-[#fffdf5] border-2 border-[#111] shadow-[3px_3px_0_#111] rounded-xl p-3 space-y-2 text-xs">
+                <div class="flex items-center justify-between gap-2">
+                  <input value="${escA(p.title)}" oninput="state.projects[${i}].title=this.value;saveState();renderPortfolio();" class="font-bold bg-transparent border-b border-transparent focus:border-[#111] focus:outline-none flex-1">
+                  <button onclick="openStoryModal('${p.id}')" title="Story Helper" class="p-1 bg-[#ffe600] border border-[#111] rounded"><i data-lucide="wand-2" class="w-3.5 h-3.5"></i></button>
+                  <button onclick="state.projects.splice(${i},1);saveState();renderEditor();renderPortfolio();" title="Delete" class="p-1 bg-[#ff5d8f] border border-[#111] rounded"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                </div>
+                <textarea rows="2" oninput="state.projects[${i}].description=this.value;saveState();renderPortfolio();" class="w-full border-2 border-[#111] rounded-lg p-1.5 bg-white">${esc(p.description)}</textarea>
+                <div class="grid grid-cols-2 gap-1.5">
+                  <input value="${escA(p.metric||'')}" oninput="state.projects[${i}].metric=this.value;saveState();renderPortfolio();" placeholder="Metric (+18% speed)" class="border border-[#111] rounded px-2 py-1 bg-white">
+                  <input value="${escA(p.tags.join(', '))}" oninput="state.projects[${i}].tags=this.value.split(',').map(s=>s.trim()).filter(Boolean);saveState();renderPortfolio();" placeholder="Tags" class="border border-[#111] rounded px-2 py-1 bg-white">
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      } else if (currentEditorTab === 'versions') {
+        const vers = [
+          { id: 'default', label: '/default', desc: 'Balanced overview for everyone.' },
+          { id: 'frontend', label: '/frontend', desc: 'Pushes React, TypeScript & UI projects first.' },
+          { id: 'freelance', label: '/freelance', desc: 'Highlights shipped products & conversion metrics.' },
+          { id: 'product', label: '/product', desc: 'Emphasizes product thinking and end-to-end UX.' }
+        ];
+        box.innerHTML = `
+          <div class="space-y-2">
+            <h3 class="text-xs font-extrabold uppercase">One Link, Many Versions</h3>
+            <p class="text-xs text-neutral-600">Tailor your intro and project order for different audiences with one click.</p>
+          </div>
+          <div class="space-y-2">
+            ${vers.map(v => `
+              <button onclick="switchVersion('${v.id}')" class="studio-btn w-full p-3 rounded-xl text-left ${state.version===v.id?'bg-[#ffe600]':'bg-white'}">
+                <div class="font-mono font-bold text-xs">${v.label}</div>
+                <div class="text-[11px] text-neutral-700 mt-0.5">${v.desc}</div>
+              </button>
+            `).join('')}
+          </div>
+        `;
+      } else if (currentEditorTab === 'tools') {
+        box.innerHTML = `
+          <div class="space-y-2.5 text-xs">
+            <div class="font-extrabold uppercase">Portable JSON & Print</div>
+            <button onclick="downloadJSON()" class="studio-btn w-full py-2.5 rounded-xl bg-white font-bold flex items-center justify-center gap-2"><i data-lucide="file-json" class="w-4 h-4"></i> Download portfolio.json</button>
+            <label class="studio-btn w-full py-2.5 rounded-xl bg-[#5cc8ff] font-bold flex items-center justify-center gap-2 cursor-pointer">
+              <i data-lucide="upload" class="w-4 h-4"></i> Import portfolio.json
+              <input type="file" accept=".json" onchange="importJSONFile(event)" class="hidden">
+            </label>
+            <button onclick="window.print()" class="studio-btn w-full py-2.5 rounded-xl bg-[#ffe600] font-bold flex items-center justify-center gap-2"><i data-lucide="printer" class="w-4 h-4"></i> Print / Save PDF Resume</button>
+          </div>
+          <div class="pt-3 border-t-2 border-[#111] space-y-2">
+            <div class="text-xs font-extrabold uppercase">Quick Shortcuts</div>
+            <button onclick="setMainView('roast')" class="studio-btn w-full py-2 rounded-xl bg-[#ff5d8f] text-xs font-bold">Open Roast & Job Tailor 🔥</button>
+            <button onclick="setMainView('guide')" class="studio-btn w-full py-2 rounded-xl bg-[#4ade80] text-xs font-bold">Open A–Z Hosting Guide 🚀</button>
+          </div>
+        `;
+      }
+      lucide.createIcons();
+    }
+
+    function switchVersion(v) {
+      state.version = v;
+      state.profile.role = VERSION_INTROS[v] || state.profile.role;
+      const pill = document.getElementById('version-pill');
+      if (pill) pill.textContent = `/${v}`;
+      saveState();
+      renderEditor();
+      renderPortfolio();
+      toast(`Switched to /${v} view`);
+    }
+
+    function getVersionedProjects() {
+      const list = [...state.projects];
+      if (state.version === 'frontend') return list.sort((a,b) => (b.tags.join(' ').toLowerCase().includes('react')?1:0) - (a.tags.join(' ').toLowerCase().includes('react')?1:0));
+      if (state.version === 'freelance' || state.version === 'product') return list.sort((a,b) => (b.metric?1:0) - (a.metric?1:0));
+      return list;
+    }
+
+    function addProject() {
+      state.projects.unshift({
+        id: 'p' + Date.now(), title: 'Fresh New Build',
+        description: 'Shipped a tactile, fast web app that solved a real problem.',
+        tags: ['React', 'Design'], stars: 14, updated: '2026-12', status: 'Live', metric: 'Shipped in 1 wk', year: 2026, url: 'https://github.com'
+      });
+      saveState(); renderEditor(); renderPortfolio(); toast('Added project!');
+    }
+
+    async function importGitHub() {
+      const u = document.getElementById('gh-user').value.trim();
+      if (!u) return;
+      const btn = document.getElementById('gh-btn');
+      btn.textContent = '...';
+      try {
+        const [ur, rr] = await Promise.all([
+          fetch(`https://api.github.com/users/${encodeURIComponent(u)}`),
+          fetch(`https://api.github.com/users/${encodeURIComponent(u)}/repos?sort=updated&per_page=6`)
+        ]);
+        if (!ur.ok) throw new Error();
+        const user = await ur.json();
+        const repos = rr.ok ? await rr.json() : [];
+        state.profile.github = user.login;
+        state.profile.name = user.name || user.login;
+        state.profile.bio = user.bio || state.profile.bio;
+        state.profile.location = user.location || state.profile.location;
+        if (repos.length) {
+          state.projects = repos.map(r => ({
+            id: 'gh-' + r.id, title: r.name,
+            description: r.description || 'Open-source repository on GitHub.',
+            tags: [r.language || 'Code', 'Open Source'],
+            stars: r.stargazers_count || 0,
+            updated: (r.updated_at || '2026-01').slice(0,7),
+            status: 'Live',
+            metric: r.stargazers_count ? `★ ${r.stargazers_count}` : '',
+            year: new Date(r.created_at).getFullYear(),
+            url: r.html_url
+          }));
+        }
+        saveState(); renderEditor(); renderPortfolio(); toast(`Imported @${user.login}!`);
+      } catch {
+        toast('Rate-limited or user not found — kept current draft.');
+      } finally { btn.textContent = 'Fetch'; }
+    }
+
+    /* =========================================
+       PORTFOLIO RENDERER (4 LAYOUTS + PLAY MODES)
+       ========================================= */
+    function renderPortfolio() {
+      const el = document.getElementById('portfolio-render');
+      const isMobile = el.classList.contains('preview-mobile');
+      el.className = `min-h-full w-full rounded-2xl border-[2.5px] border-[#111] shadow-[5px_5px_0_#111] overflow-hidden relative ${state.theme} ${state.font} ${skimMode?'skim-active':''} ${isMobile?'preview-mobile':''}`;
+      if (currentPlayMode === 'terminal') renderTerminal(el);
+      else if (currentPlayMode === 'os') renderFakeOS(el);
+      else if (currentPlayMode === 'map') renderMiniMap(el);
+      else renderStandardWeb(el);
+      lucide.createIcons();
+    }
+
+    function renderStandardWeb(el) {
+      const p = state.profile;
+      const projects = getVersionedProjects();
+      const sticker = state.showAvailable ? `<span class="skim-keep p-sticker inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold p-badge-3 mb-3"><span class="w-2 h-2 rounded-full bg-[#111] animate-pulse"></span>Open for work!</span>` : '';
+      const footer = state.showFooter ? `<footer class="mt-10 pt-5 border-t-2 border-current/15 text-center text-xs font-bold p-muted skim-fade">Made with bento.folio ✨</footer>` : '';
+
+      const cards = projects.map((pr, idx) => `
+        <article class="p-card p-5 flex flex-col justify-between gap-3">
+          <div class="space-y-2">
+            <div class="flex items-start justify-between gap-2">
+              <h3 class="text-lg font-extrabold leading-tight skim-keep">${esc(pr.title)}</h3>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold p-alt-box shrink-0 skim-keep">★ ${pr.stars||0}</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              ${pr.metric ? `<span class="px-2 py-0.5 rounded text-[11px] font-extrabold ${idx%2===0?'p-badge-1':'p-badge-2'} skim-keep">${esc(pr.metric)}</span>` : ''}
+              <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold border border-current/30 skim-fade">● ${esc(pr.status||'Live')} · ${esc(pr.updated||'2026')}</span>
+            </div>
+            <p class="text-sm leading-relaxed p-muted skim-fade">${esc(pr.description)}</p>
+          </div>
+          <div class="flex items-center justify-between pt-2 border-t-2 border-current/10 text-xs font-bold skim-fade">
+            <div class="flex flex-wrap gap-1">${pr.tags.map(t => `<span class="px-1.5 py-0.5 rounded bg-black/5 border border-current/20 text-[10px]">${esc(t)}</span>`).join('')}</div>
+            <a href="${escA(pr.url||'#')}" target="_blank" class="underline shrink-0 ml-2">View ↗</a>
+          </div>
+        </article>
+      `).join('');
+
+      if (state.layout === 'split') {
+        el.innerHTML = `<div class="p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-7 max-w-6xl mx-auto">
+          <aside class="lg:col-span-4 lg:sticky lg:top-6 self-start space-y-3">
+            ${sticker}
+            <h1 class="text-4xl font-extrabold tracking-tight skim-keep">${esc(p.name)}</h1>
+            <p class="text-base font-bold p-muted skim-keep">${esc(p.role)}</p>
+            <p class="text-sm leading-relaxed skim-fade">${esc(p.bio)}</p>
+            <div class="flex flex-wrap gap-1.5 pt-1 skim-fade">${p.skills.map(s=>`<span class="px-2.5 py-1 rounded-full text-xs font-bold p-alt-box">${esc(s)}</span>`).join('')}</div>
+            <a href="mailto:${escA(p.email)}" class="inline-block mt-2 px-4 py-2 rounded-xl font-extrabold text-sm p-badge-1 skim-keep">Say hi ↗</a>
+          </aside>
+          <section class="lg:col-span-8 space-y-5">${cards}${footer}</section>
+        </div>`;
+      } else if (state.layout === 'poster') {
+        el.innerHTML = `<div class="p-6 sm:p-10 max-w-5xl mx-auto space-y-8">
+          <header class="text-center space-y-3">${sticker}
+            <h1 class="text-5xl sm:text-6xl font-extrabold tracking-tight skim-keep">${esc(p.name)}</h1>
+            <p class="text-lg font-bold p-muted skim-keep">${esc(p.role)}</p>
+          </header>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">${cards}</div>${footer}
+        </div>`;
+      } else if (state.layout === 'zine') {
+        el.innerHTML = `<div class="p-6 sm:p-12 max-w-3xl mx-auto space-y-7">
+          <header class="border-b-[3px] border-current pb-5 flex flex-wrap justify-between items-end gap-3">
+            <div>${sticker}<h1 class="text-4xl font-extrabold skim-keep">${esc(p.name)}</h1><p class="text-sm font-bold p-muted skim-keep">${esc(p.role)} · ${esc(p.location)}</p></div>
+            <a href="mailto:${escA(p.email)}" class="px-3 py-1.5 rounded-lg text-xs font-bold p-badge-1">${esc(p.email)}</a>
+          </header>
+          <p class="text-sm leading-relaxed skim-fade">${esc(p.bio)}</p>
+          <div class="flex flex-wrap gap-1.5 skim-fade">${p.skills.map(s=>`<span class="px-2 py-0.5 text-xs font-bold p-alt-box">${esc(s)}</span>`).join('')}</div>
+          <div class="space-y-4">${cards}</div>${footer}
+        </div>`;
+      } else {
+        // Bento Grid
+        el.innerHTML = `<div class="p-5 sm:p-8 max-w-5xl mx-auto space-y-5">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+            <div class="p-card p-6 md:col-span-2 flex flex-col justify-between gap-4">
+              <div>${sticker}
+                <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight skim-keep">${esc(p.name)}</h1>
+                <p class="text-base sm:text-lg font-bold p-muted mt-1 skim-keep">${esc(p.role)}</p>
+                <p class="text-sm mt-3 leading-relaxed skim-fade">${esc(p.bio)}</p>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <a href="mailto:${escA(p.email)}" class="px-4 py-2 rounded-xl text-xs font-extrabold p-badge-1 skim-keep">Get in touch ↗</a>
+                <a href="https://github.com/${escA(p.github)}" target="_blank" class="px-4 py-2 rounded-xl text-xs font-extrabold p-alt-box skim-fade">GitHub</a>
+              </div>
+            </div>
+            <div class="p-card p-5 flex flex-col justify-between gap-3">
+              <div>
+                <h2 class="text-xs font-extrabold uppercase tracking-wider mb-3">Toolkit</h2>
+                <div class="flex flex-wrap gap-1.5 skim-fade">${p.skills.map(s=>`<span class="px-2.5 py-1 rounded-full text-xs font-bold p-alt-box">${esc(s)}</span>`).join('')}</div>
+              </div>
+              <div class="pt-3 border-t-2 border-current/15 flex justify-between text-xs font-bold skim-keep">
+                <span>📍 ${esc(p.location)}</span><span>${projects.length} builds</span>
+              </div>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">${cards}</div>
+          ${footer}
+        </div>`;
+      }
+    }
+
+    /* PLAYABLE 1: INTERACTIVE TERMINAL */
+    function renderTerminal(el) {
+      el.innerHTML = `<div class="min-h-[540px] bg-[#0e0a1a] text-[#c6ff00] font-mono p-5 sm:p-8 flex flex-col">
+        <div class="flex-1 bg-black/80 border-2 border-[#c6ff00] rounded-xl overflow-hidden flex flex-col shadow-[6px_6px_0_#ff4ecd]">
+          <div class="bg-[#c6ff00] text-[#111] px-4 py-1.5 text-xs font-bold flex justify-between">
+            <span>bento.folio — terminal</span><span>v2.0</span>
+          </div>
+          <div id="term-log" class="flex-1 p-4 space-y-2 text-xs sm:text-sm overflow-y-auto min-h-[300px]">
+            <div>Type <strong>help</strong> or click a command pill below.</div>
+          </div>
+          <div class="px-3 py-2 border-t border-[#c6ff00]/30 flex flex-wrap gap-1.5">
+            ${['help','about','projects','skills','contact','theme','clear'].map(c=>`<button onclick="runTerm('${c}')" class="px-2 py-0.5 border border-[#c6ff00] rounded text-[11px] hover:bg-[#c6ff00] hover:text-[#111]">${c}</button>`).join('')}
+          </div>
+          <form onsubmit="event.preventDefault();const i=document.getElementById('term-in');runTerm(i.value);i.value='';" class="p-3 border-t border-[#c6ff00]/30 flex gap-2">
+            <span>$</span><input id="term-in" autocomplete="off" class="flex-1 bg-transparent focus:outline-none text-[#c6ff00] text-xs sm:text-sm" placeholder="type command...">
+          </form>
+        </div>
+      </div>`;
+    }
+    function runTerm(raw) {
+      const cmd = (raw||'').trim().toLowerCase();
+      const log = document.getElementById('term-log');
+      if (!log) return;
+      if (cmd === 'clear') { log.innerHTML = ''; return; }
+      let out = '';
+      if (cmd === 'help') out = 'Commands: help, about, projects, skills, contact, theme, clear';
+      else if (cmd === 'about') out = `${state.profile.name} — ${state.profile.role}\n${state.profile.bio}`;
+      else if (cmd === 'skills') out = state.profile.skills.join(' · ');
+      else if (cmd === 'contact') out = `Email: ${state.profile.email}\nGitHub: https://github.com/${state.profile.github}`;
+      else if (cmd === 'theme') { shuffleStyle(); out = `Shuffled theme to ${state.theme}!`; }
+      else if (cmd === 'projects') out = state.projects.map(p => `• ${p.title} (★${p.stars}) — ${p.metric||''}`).join('\n');
+      else out = `Unknown command: ${cmd}. Try 'help'.`;
+      log.innerHTML += `<div><span class="text-[#ff4ecd]">$ ${esc(cmd)}</span><pre class="whitespace-pre-wrap text-white mt-0.5">${esc(out)}</pre></div>`;
+      log.scrollTop = log.scrollHeight;
+    }
+
+    /* PLAYABLE 2: DRAGGABLE FAKE OS */
+    function renderFakeOS(el) {
+      el.innerHTML = `<div class="relative min-h-[560px] w-full overflow-hidden p-4" style="background-color:#e8e4f3;background-image:radial-gradient(#b9b0d1 1.5px,transparent 1.5px);background-size:20px 20px;">
+        <div class="os-window" style="top:24px;left:24px;z-index:10;">
+          <div class="os-titlebar bg-[#ffd166] px-3 py-1.5 flex items-center justify-between text-xs font-bold">
+            <span>📄 about_me.txt</span><span class="flex gap-1"><span class="w-2.5 h-2.5 rounded-full bg-[#ff5d8f] border border-[#111]"></span><span class="w-2.5 h-2.5 rounded-full bg-[#4ade80] border border-[#111]"></span></span>
+          </div>
+          <div class="p-4 text-xs space-y-2">
+            <div class="font-extrabold text-base">${esc(state.profile.name)}</div>
+            <div class="font-bold text-[#7b2cbf]">${esc(state.profile.role)}</div>
+            <p>${esc(state.profile.bio)}</p>
+          </div>
+        </div>
+        <div class="os-window" style="top:70px;left:320px;z-index:11;">
+          <div class="os-titlebar bg-[#06d6a0] px-3 py-1.5 flex items-center justify-between text-xs font-bold">
+            <span>📁 projects/</span><span>${state.projects.length} items</span>
+          </div>
+          <div class="p-3 text-xs space-y-2 max-h-64 overflow-y-auto">
+            ${state.projects.map(p=>`<div class="p-2 border-2 border-[#111] rounded bg-[#fffdf5]"><div class="font-bold">${esc(p.title)}</div><div class="text-[11px] text-neutral-600">${esc(p.metric||p.description.slice(0,55))}</div></div>`).join('')}
+          </div>
+        </div>
+        <div class="os-window" style="top:280px;left:120px;z-index:12;">
+          <div class="os-titlebar bg-[#ff5d8f] px-3 py-1.5 text-xs font-bold"><span>⭐ README.md</span></div>
+          <div class="p-3 text-xs">Drag these windows around! Double-click style shuffle anytime.<br><strong>Skills:</strong> ${esc(state.profile.skills.join(', '))}</div>
+        </div>
+        <div class="absolute bottom-0 inset-x-0 h-10 bg-white border-t-2 border-[#111] px-4 flex items-center justify-between text-xs font-bold">
+          <span>⊞ bentoOS</span><span>${esc(state.profile.location)}</span>
+        </div>
+      </div>`;
+      // Wire dragging
+      el.querySelectorAll('.os-titlebar').forEach(bar => {
+        bar.addEventListener('mousedown', (e) => {
+          const win = bar.parentElement;
+          win.style.zIndex = 20 + Math.floor(Math.random()*10);
+          dragState = { win, ox: e.clientX - win.offsetLeft, oy: e.clientY - win.offsetTop };
+        });
+      });
+    }
+    window.addEventListener('mousemove', (e) => {
+      if (!dragState) return;
+      dragState.win.style.left = (e.clientX - dragState.ox) + 'px';
+      dragState.win.style.top = (e.clientY - dragState.oy) + 'px';
+    });
+    window.addEventListener('mouseup', () => { dragState = null; });
+
+    /* PLAYABLE 3: 2D MINI-MAP (WASD / ARROWS) */
+    function renderMiniMap(el) {
+      const stations = state.projects.slice(0,4).map((p,i)=>({ x: i%2===0?1:5, y: i<2?1:3, p }));
+      let grid = '';
+      for (let y=0; y<mapPos.rows; y++) {
+        for (let x=0; x<mapPos.cols; x++) {
+          const isP = mapPos.x===x && mapPos.y===y;
+          const st = stations.find(s=>s.x===x && s.y===y);
+          grid += `<div class="h-12 sm:h-14 rounded-xl border-2 border-[#111] flex items-center justify-center text-lg font-bold ${isP?'bg-[#ffe600] shadow-[3px_3px_0_#111]':st?'bg-[#4ade80]':'bg-white'}">${isP?'🧑‍💻':st?'📦':''}</div>`;
+        }
+      }
+      const near = stations.find(s => Math.abs(s.x-mapPos.x)+Math.abs(s.y-mapPos.y)<=1);
+      el.innerHTML = `<div class="min-h-[540px] bg-[#fffdf5] p-6 flex flex-col items-center justify-center gap-4">
+        <div class="text-center"><h2 class="text-lg font-extrabold">Walk the Portfolio Map</h2><p class="text-xs text-neutral-600">Use Arrow keys / WASD or tap buttons to visit 📦 project stations.</p></div>
+        <div class="grid grid-cols-7 gap-2 w-full max-w-md">${grid}</div>
+        <div class="flex gap-2">
+          <button onclick="moveMap(-1,0)" class="studio-btn bg-white px-3 py-1 rounded-lg text-xs font-bold">←</button>
+          <button onclick="moveMap(0,-1)" class="studio-btn bg-white px-3 py-1 rounded-lg text-xs font-bold">↑</button>
+          <button onclick="moveMap(0,1)" class="studio-btn bg-white px-3 py-1 rounded-lg text-xs font-bold">↓</button>
+          <button onclick="moveMap(1,0)" class="studio-btn bg-white px-3 py-1 rounded-lg text-xs font-bold">→</button>
+        </div>
+        <div class="w-full max-w-md studio-card p-4 bg-[#c6ff00] text-xs min-h-[70px]">
+          ${near ? `<div class="font-extrabold">${esc(near.p.title)}</div><p class="mt-1">${esc(near.p.description)}</p>` : '<span class="font-bold">Walk next to a 📦 box to open that project!</span>'}
+        </div>
+      </div>`;
+    }
+    function moveMap(dx, dy) {
+      mapPos.x = Math.max(0, Math.min(mapPos.cols-1, mapPos.x+dx));
+      mapPos.y = Math.max(0, Math.min(mapPos.rows-1, mapPos.y+dy));
+      renderPortfolio();
+    }
+    window.addEventListener('keydown', (e) => {
+      if (currentPlayMode !== 'map' || ['INPUT','TEXTAREA'].includes(e.target.tagName)) return;
+      if (e.key==='ArrowLeft'||e.key==='a') moveMap(-1,0);
+      if (e.key==='ArrowRight'||e.key==='d') moveMap(1,0);
+      if (e.key==='ArrowUp'||e.key==='w') moveMap(0,-1);
+      if (e.key==='ArrowDown'||e.key==='s') moveMap(0,1);
+    });
+
+    /* =========================================
+       VIRAL TOOLS: 7s VIEW, ROAST, WRAPPED, JOB TAILOR, TIME MACHINE
+       ========================================= */
+    function toggleSkimMode() {
+      skimMode = !skimMode;
+      document.getElementById('skim-banner').classList.toggle('hidden', !skimMode);
+      document.getElementById('top-skim-btn').classList.toggle('active', skimMode);
+      setMainView('edit');
+      renderPortfolio();
+    }
+
+    function runRoast() {
+      const box = document.getElementById('roast-output');
+      const items = [];
+      const noNum = state.projects.filter(p => !p.metric || !/\d/.test(p.metric));
+      if (noNum.length) items.push({ t: 'Zero proof anyone used it', b: `${noNum.length} project(s) like "${noNum[0].title}" lack numbers. Add conversion %, latency drop, or users.`, c: 'bg-[#ffe600]' });
+      if (state.profile.skills.length > 8) items.push({ t: 'Skill soup alert', b: `You listed ${state.profile.skills.length} skills. Tired recruiters stop scanning after 6–8.`, c: 'bg-[#ff5d8f]' });
+      if (state.profile.bio.length < 50) items.push({ t: 'Bio is way too shy', b: 'Add one bold sentence explaining what you build and the impact you drive.', c: 'bg-[#5cc8ff]' });
+      if (!items.length) items.push({ t: 'Annoyingly solid portfolio ✅', b: 'Punchy metrics, crisp bio, focused stack. Ship it!', c: 'bg-[#4ade80]' });
+      box.innerHTML = items.map(i => `<div class="${i.c} border-2 border-[#111] shadow-[4px_4px_0_#111] rounded-xl p-4"><div class="font-extrabold text-sm">${i.t}</div><p class="text-xs mt-1">${i.b}</p></div>`).join('');
+    }
+
+    function renderWrappedCard() {
+      const stars = state.projects.reduce((s,p)=>s+(Number(p.stars)||0),0);
+      const tName = THEMES.find(t=>t.id===state.theme)?.name || 'Neo-Brutal Pop';
+      document.getElementById('wrapped-card-container').innerHTML = `
+        <div class="p-6 rounded-2xl border-[3px] border-[#111] shadow-[7px_7px_0_#111] bg-[#120d26] text-white space-y-5">
+          <div class="flex justify-between items-center text-[11px] font-mono">
+            <span class="px-2 py-0.5 bg-[#c6ff00] text-[#111] font-bold rounded">bento.folio wrapped</span>
+            <span>2026</span>
+          </div>
+          <div class="text-3xl font-extrabold" style="font-family:'Syne',sans-serif;">${esc(state.profile.name)}</div>
+          <div class="grid grid-cols-2 gap-3">
+            <div class="bg-[#ff4ecd] text-[#111] border-2 border-[#111] rounded-xl p-3"><div class="text-3xl font-extrabold">${stars}</div><div class="text-[10px] font-bold uppercase">GitHub Stars</div></div>
+            <div class="bg-[#00f0ff] text-[#111] border-2 border-[#111] rounded-xl p-3"><div class="text-3xl font-extrabold">${state.projects.length}</div><div class="text-[10px] font-bold uppercase">Shipped Builds</div></div>
+          </div>
+          <div class="text-xs font-bold bg-white/10 border border-white/20 rounded-xl p-3">
+            Vibe: ${esc(tName)} · Top Stack: ${esc(state.profile.skills.slice(0,3).join(', '))}
+          </div>
+        </div>`;
+    }
+
+    function tailorToJob() {
+      const jd = (document.getElementById('job-post-input').value||'').toLowerCase();
+      if (!jd.trim()) return;
+      const dict = ['react','typescript','next.js','tailwind','stripe','node.js','figma','graphql','python','aws','docker','postgres'];
+      const asked = dict.filter(k => jd.includes(k));
+      const mine = state.profile.skills.map(s=>s.toLowerCase());
+      const missing = asked.filter(k => !mine.some(m=>m.includes(k)));
+      const hits = state.projects.filter(p => asked.some(k=>(p.title+p.description+p.tags.join(' ')).toLowerCase().includes(k)));
+      document.getElementById('job-tailor-output').innerHTML = `
+        <div><strong>Matched Projects (${hits.length}):</strong> ${hits.map(h=>esc(h.title)).join(', ') || 'None directly matched'}</div>
+        <div class="pt-2"><strong>Missing Keywords (not invented):</strong> ${missing.length ? missing.map(m=>`<span class="inline-block px-1.5 py-0.5 bg-[#ffe600] border border-[#111] rounded mr-1 mb-1">${m}</span>`).join('') : '100% match!'}</div>`;
+    }
+
+    function initTimeMachine() {
+      const sorted = [...state.projects].sort((a,b)=>(a.year||2020)-(b.year||2020));
+      const sc = document.getElementById('tm-scrubber');
+      sc.max = Math.max(0, sorted.length-1);
+      sc.value = 0;
+      tmIndex = 0;
+      renderTMStep();
+    }
+    function renderTMStep() {
+      const sorted = [...state.projects].sort((a,b)=>(a.year||2020)-(b.year||2020));
+      const p = sorted[tmIndex];
+      const stage = document.getElementById('tm-stage');
+      if (!p) { stage.innerHTML = 'No projects yet.'; return; }
+      stage.innerHTML = `<div class="text-xs font-mono text-[#c6ff00] mb-1">${p.year||2025}</div><div class="text-2xl font-extrabold">${esc(p.title)}</div><p class="text-xs text-neutral-300 max-w-md mt-2">${esc(p.description)}</p>`;
+    }
+    function scrubTimeMachine(v) { tmIndex = Number(v); renderTMStep(); }
+    function playTimeMachine() {
+      stopTimeMachine();
+      const sorted = [...state.projects].sort((a,b)=>(a.year||2020)-(b.year||2020));
+      if (!sorted.length) return;
+      tmTimer = setInterval(() => {
+        tmIndex = (tmIndex + 1) % sorted.length;
+        document.getElementById('tm-scrubber').value = tmIndex;
+        renderTMStep();
+      }, 1700);
+    }
+    function stopTimeMachine() { if (tmTimer) clearInterval(tmTimer); tmTimer = null; }
+
+    /* STORY HELPER */
+    function openStoryModal(id) { activeStoryId = id; document.getElementById('story-modal').classList.remove('hidden'); }
+    function closeStoryModal() { document.getElementById('story-modal').classList.add('hidden'); }
+    function applyStoryHelper() {
+      const p = state.projects.find(x=>x.id===activeStoryId);
+      if (p) {
+        const prob = document.getElementById('story-problem').value.trim();
+        const role = document.getElementById('story-role').value.trim();
+        const act = document.getElementById('story-action').value.trim();
+        const res = document.getElementById('story-result').value.trim();
+        p.description = `Problem: ${prob||'Users hit friction.'} Role: ${role||'Builder'}. Did: ${act||'Redesigned the core flow.'} Result: ${res||'Noticeably improved UX.'}`;
+        if (res) p.metric = res;
+        saveState(); renderEditor(); renderPortfolio(); toast('Story applied!');
+      }
+      closeStoryModal();
+    }
+
+    /* ASK MY PORTFOLIO CHAT */
+    function toggleAskChat() { document.getElementById('ask-chat-widget').classList.toggle('hidden'); }
+    function handleAskSubmit(e) {
+      e.preventDefault();
+      const i = document.getElementById('ask-chat-input');
+      const q = i.value.trim();
+      if (!q) return;
+      const box = document.getElementById('ask-chat-messages');
+      box.innerHTML += `<div class="bg-[#111] text-white rounded-xl p-2 ml-6">${esc(q)}</div>`;
+      const ql = q.toLowerCase();
+      const hits = state.projects.filter(p => (p.title+' '+p.description+' '+p.tags.join(' ')).toLowerCase().split(/\W+/).some(w=>ql.includes(w)&&w.length>2));
+      const rep = hits.length ? `Yes! Check out: ${hits.map(h=>`<strong>${esc(h.title)}</strong>`).join(', ')}.` : `No exact project hit, though skills include ${esc(state.profile.skills.slice(0,4).join(', '))}.`;
+      box.innerHTML += `<div class="bg-[#ffe600] border-2 border-[#111] rounded-xl p-2 mr-6">${rep}</div>`;
+      i.value = ''; box.scrollTop = box.scrollHeight;
+    }
+
+    /* SHOWCASE */
+    function renderShowcase() {
+      document.getElementById('showcase-grid').innerHTML = SHOWCASE.map((s,i)=>`
+        <div class="bg-[#fffdf5] border-2 border-[#111] shadow-[5px_5px_0_#111] rounded-2xl p-5 flex flex-col justify-between gap-4">
+          <div>
+            <span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#ffe600] border border-[#111]">${s.tag}</span>
+            <h3 class="text-lg font-extrabold mt-2">${s.name}</h3>
+            <p class="text-[11px] font-mono text-neutral-600 mt-1">${s.theme} · ${s.layout} · ${s.font}</p>
+          </div>
+          <button onclick="state.theme='${s.theme}';state.layout='${s.layout}';state.font='${s.font}';saveState();setMainView('edit');renderEditor();renderPortfolio();toast('Applied ${s.name}!');" class="studio-btn bg-[#4ade80] py-2 rounded-xl text-xs font-extrabold">Use this style</button>
+        </div>`).join('');
+    }
+
+    /* EXPORTS & IMPORT JSON */
+    function downloadJSON() {
+      dl(new Blob([JSON.stringify(state,null,2)],{type:'application/json'}), 'portfolio.json');
+      toast('Exported portfolio.json!');
+    }
+    function importJSONFile(e) {
+      const f = e.target.files[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        try { state = JSON.parse(r.result); saveState(); renderEditor(); renderPortfolio(); toast('Imported JSON!'); }
+        catch { toast('Invalid JSON file.'); }
+      };
+      r.readAsText(f);
+    }
+    function downloadStandaloneHTML() {
+      const html = document.getElementById('portfolio-render').innerHTML;
+      const css = document.querySelector('style').innerHTML;
+      const doc = `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/><title>${esc(state.profile.name)} — Portfolio</title><meta property="og:title" content="${escA(state.profile.name)} — ${escA(state.profile.role)}"/><meta property="og:description" content="${escA(state.profile.bio)}"/><script src="https://cdn.tailwindcss.com"><\/script><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&family=Syne:wght@700;800&display=swap" rel="stylesheet"><script src="https://unpkg.com/lucide@latest"><\/script><style>${css}</style></head><body style="background:none;padding:0;"><div id="portfolio-render" class="${state.theme} ${state.font} min-h-screen">${html}</div><script>lucide.createIcons();<\/script></body></html>`;
+      dl(new Blob([doc],{type:'text/html'}), 'index.html');
+      toast('Exported standalone index.html!');
+    }
+    function dl(blob, name) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = name; a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    window.onload = () => {
+      renderEditor();
+      renderPortfolio();
+      lucide.createIcons();
+    };
+  </script>
+</body>
+</html>
