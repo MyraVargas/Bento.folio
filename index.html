@@ -271,8 +271,8 @@
   <!-- FLOATING TOP BAR -->
   <header class="no-print studio-card px-3 sm:px-4 py-2 flex items-center justify-between gap-2 shrink-0 z-40">
     <!-- Cute bento.folio Logo Mark -->
-    <div class="flex items-center gap-2.5">
-      <div class="w-9 h-9 rounded-xl border-2 border-[#111] shadow-[2px_2px_0_#111] bg-white p-1 grid grid-cols-2 gap-0.5 shrink-0">
+    <div class="flex items-center gap-2.5 shrink-0">
+      <div class="hidden sm:grid w-9 h-9 rounded-xl border-2 border-[#111] shadow-[2px_2px_0_#111] bg-white p-1 grid-cols-2 gap-0.5 shrink-0">
         <span class="bg-[#ffe600] rounded-[2px] border border-[#111]"></span>
         <span class="bg-[#ff5d8f] rounded-[2px] border border-[#111]"></span>
         <span class="bg-[#5cc8ff] rounded-[2px] border border-[#111]"></span>
@@ -281,6 +281,10 @@
       <div class="hidden sm:block leading-tight">
         <div class="font-extrabold text-base tracking-tight" style="font-family: 'Bricolage Grotesque', sans-serif; letter-spacing: -0.03em;">bento<span class="text-[#ff5d8f]">.</span>folio</div>
         <div class="text-[10px] font-bold uppercase tracking-wider text-neutral-500">Free · Open-Source</div>
+      </div>
+      <div role="group" aria-label="Portfolio editor" style="display:flex;align-items:center;border:2px solid #111;border-radius:12px;overflow:hidden;font:bold 12px sans-serif;white-space:nowrap">
+        <span aria-current="page" class="hidden md:inline" style="padding:7px 9px;background:#111;color:white">Classic V1</span>
+        <a href="./v2/" title="Switch to Studio V2" style="padding:7px 9px;background:#ede7ff;color:#4128a2">Studio V2</a>
       </div>
     </div>
 
@@ -315,7 +319,7 @@
         <i data-lucide="dices" class="w-4 h-4"></i><span class="hidden lg:inline">Shuffle</span>
       </button>
       <button onclick="downloadStandaloneHTML()" class="studio-btn bg-[#4ade80] text-[#111] px-3 py-1.5 rounded-xl text-xs font-extrabold flex items-center gap-1.5">
-        <i data-lucide="download" class="w-3.5 h-3.5"></i><span>Export HTML</span>
+        <i data-lucide="download" class="w-3.5 h-3.5"></i><span>Export<span class="hidden sm:inline"> HTML</span></span>
       </button>
     </div>
   </header>
@@ -977,7 +981,7 @@
       el.innerHTML = `<div class="min-h-[540px] bg-[#0e0a1a] text-[#c6ff00] font-mono p-5 sm:p-8 flex flex-col">
         <div class="flex-1 bg-black/80 border-2 border-[#c6ff00] rounded-xl overflow-hidden flex flex-col shadow-[6px_6px_0_#ff4ecd]">
           <div class="bg-[#c6ff00] text-[#111] px-4 py-1.5 text-xs font-bold flex justify-between">
-            <span>bento.folio — terminal</span><span>v2.0</span>
+            <span>bento.folio — terminal</span><span>Classic V1</span>
           </div>
           <div id="term-log" class="flex-1 p-4 space-y-2 text-xs sm:text-sm overflow-y-auto min-h-[300px]">
             <div>Type <strong>help</strong> or click a command pill below.</div>
@@ -1230,7 +1234,14 @@
       const f = e.target.files[0]; if (!f) return;
       const r = new FileReader();
       r.onload = () => {
-        try { state = JSON.parse(r.result); saveState(); renderEditor(); renderPortfolio(); toast('Imported JSON!'); }
+        try {
+          const incoming = JSON.parse(r.result);
+          if (Array.isArray(incoming?.blocks)) return toast('Open Studio V2 to import this draft.');
+          if (!incoming?.profile || !Array.isArray(incoming.profile.skills) || !Array.isArray(incoming.projects))
+            return toast('Choose a Classic portfolio.json file.');
+          state = incoming;
+          renderEditor(); renderPortfolio(); saveState(); toast('Imported JSON!');
+        }
         catch { toast('Invalid JSON file.'); }
       };
       r.readAsText(f);
